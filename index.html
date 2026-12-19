@@ -1,284 +1,1964 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>ICE Raid vs Aliens</title>
+
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;color:#f6f5ef;background:#060911;font:700 14px Arial,sans-serif;-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;overscroll-behavior:none;overflow:hidden}
-[hidden]{display:none!important}
-main{height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:5px;touch-action:none}
-header,footer{width:min(100%,1450px);display:flex;align-items:center;justify-content:center;gap:6px}
-header strong{margin-right:auto;font:900 italic 17px Arial;white-space:nowrap}em{color:#ff5348}
-button,a{border:1px solid #444d61;background:#121929;color:white;padding:10px 14px;font:800 12px Arial;letter-spacing:.06em;cursor:pointer;border-radius:6px;text-decoration:none;touch-action:none}
-button:active,button.on,button:focus-visible,a:hover{background:#823123;outline:2px solid #ffb97e}
-#stage{width:100%;min-height:0;flex:1;max-width:1600px;max-height:900px;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#080d19;isolation:isolate}
-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(#04091233,#040715bb);gap:clamp(5px,1.65vh,22px);text-align:center}
-#art{max-width:100%;min-height:0;max-height:56%;object-fit:contain;pointer-events:none}
-h1{margin:0;font:1000 italic clamp(30px,min(8.2vw,12vh),126px)/.94 Arial;letter-spacing:-.055em;text-shadow:0 4px #641e20,0 10px 45px #ff372944}h1 span{color:#ff5348;display:block}
-#prompt{font-size:clamp(11px,1.3vw,16px);letter-spacing:.21em;color:#ffce83;text-transform:uppercase}
-#options{display:flex;gap:8px;width:min(94%,580px);justify-content:center}
-#options button{flex:1;background:linear-gradient(#c6302e,#831b22);border-color:#ff7269;padding:clamp(10px,2vh,19px) 3px;font-size:clamp(12px,2vw,20px);box-shadow:inset 0 -3px #5f111c}
-#options button:hover{filter:brightness(1.35)}
-#desc,footer{color:#c2cee1;font-size:clamp(11px,1.3vw,15px);line-height:1.5;font-weight:500;padding:0 8px}
-#desc{max-width:640px}
-#pad{width:100%;justify-content:space-between;gap:8px;display:flex}
-#pad button{height:clamp(50px,12dvh,96px);width:23%;font-size:21px;background:#202d45}
-#pad button:last-child{margin-left:auto;width:39%;background:#a62428}
-#pad button.on{background:#ef7536}
-#hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-around;gap:6px;background:linear-gradient(#000e,#030617b0);padding:7px 1%;font-size:clamp(10px,1.55vw,18px);font-variant-numeric:tabular-nums}
-#meter{width:38%;text-align:center;color:#ffe0a1}
-progress{display:block;width:100%;height:8px;accent-color:#ff5940}
-#notice{position:absolute;top:23%;color:#ffe59b;text-shadow:2px 2px 4px black;font:900 italic clamp(20px,5vw,64px) Arial;pointer-events:none}
-@media(max-width:700px),(max-height:480px){header strong{display:none}header button,header a{font-size:10px;padding:10px 7px;letter-spacing:0}footer{display:none}#hud{font-size:11px}#options{gap:5px}#desc{font-size:11px}}
-@media(max-height:450px){#panel{gap:5px}#art{max-height:40%}#pad button{height:45px}#stage{border-radius:2px}}
-@media(orientation:portrait){#art{max-width:98%}#panel{gap:22px}h1{font-size:13vw}}
-
-#stage{background:#05070d}
-#panel{background:linear-gradient(#02040840,#020408e0)}
-#panel.title{background:#020306}
-#panel.title #art{position:absolute;width:100%;height:100%;max-height:none;object-fit:contain}
-#panel.title>*:not(img){position:relative;top:14%}
-#prompt,#desc{text-shadow:0 1px 5px #000,0 0 12px #000}
-#panel.title #options{width:min(49%,75vh)}
-#panel.title #desc{background:#06070bbb;border-radius:4px;padding:4px 9px}
-#panel.title #prompt{background:#06070baa;padding:4px 10px}
-#hud{top:auto;bottom:calc(100% - 1px);transform:translateY(100%)}
-#stage{flex:none;width:min(100%,calc((100dvh - 100px) * 1.77778));aspect-ratio:16/9}
-main.touch #stage{width:min(100%,calc((100dvh - 55px) * 1.77778))}
-main.touch.playing #stage{width:min(100%,calc((100dvh - 67px - clamp(45px,12dvh,96px)) * 1.77778))}
-@media(orientation:portrait) and (max-width:850px){
- #panel.title #options{width:94%}
- #stage,main.touch #stage,main.touch.playing #stage{width:100%;aspect-ratio:auto;height:min(68dvh,110vw)}
- #panel.title #art{object-position:50% 5%}
- #panel.title>*:not(img){top:24%}
- #panel.title #desc{max-width:92%}
- #panel.title #prompt{font-size:12px}
- #hud{top:0;bottom:auto;transform:none}
- #notice{top:16%}
- #pad button{height:min(19vw,10dvh)}
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
 }
-@media(max-height:440px){#panel.title #desc{display:none}#panel.title #options{width:56%}#panel.title #art{max-height:100%}}
-</style></head>
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #06080d;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    touch-action: none;
+    overscroll-behavior: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#app {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding:
+        max(5px, env(safe-area-inset-top))
+        max(6px, env(safe-area-inset-right))
+        max(5px, env(safe-area-inset-bottom))
+        max(6px, env(safe-area-inset-left));
+}
+
+header {
+    width: 100%;
+    max-width: 1600px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+header strong {
+    margin-right: auto;
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.red {
+    color: #ed3737;
+}
+
+button, a {
+    background: #172032;
+    border: 1px solid #47536b;
+    color: white;
+    border-radius: 6px;
+    padding: 11px 15px;
+    font-family: Arial, sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    touch-action: none;
+    white-space: nowrap;
+}
+
+button:active, .pressed {
+    background: #52627a;
+    transform: translateY(2px);
+}
+
+#stage {
+    width: 100%;
+    max-width: 1600px;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #06080d;
+}
+
+#game {
+    position: absolute;
+    display: block;
+    background-color: #171717;
+    background-image: url("background.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    touch-action: none;
+}
+
+#menu {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+#titleContainer {
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    position: relative;
+    background: black;
+}
+
+#titleArt {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+#menuContent {
+    position: absolute;
+    left: 50%;
+    top: 64%;
+    transform: translate(-50%, -50%);
+    width: 52%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+#menuContent h2 {
+    margin: 0;
+    font-size: clamp(13px, 1.6vw, 24px);
+    letter-spacing: 3px;
+    color: #ffe198;
+    text-shadow: 2px 2px 4px black;
+}
+
+#difficultyButtons {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+#difficultyButtons button {
+    flex: 1;
+    min-width: 0;
+    background: linear-gradient(#d32b2b, #7c1010);
+    border: 1px solid #ff7777;
+    border-bottom: 4px solid #480808;
+    font-size: clamp(14px, 1.5vw, 23px);
+    padding: clamp(12px, 2vh, 22px) 5px;
+    text-shadow: 1px 2px #420000;
+}
+
+#difficultyButtons button:active {
+    background: #f03b30;
+}
+
+#menuHelp {
+    color: #ffffff;
+    font-size: clamp(11px, 1vw, 15px);
+    text-shadow: 1px 1px 3px black;
+    margin: 0;
+}
+
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    align-items: center;
+    gap: 10px;
+    z-index: 4;
+    background: rgba(0, 0, 0, 0.82);
+    padding: 10px 14px;
+    font-size: clamp(11px, 1.3vw, 20px);
+    font-weight: 900;
+    pointer-events: none;
+}
+
+#score {
+    text-align: left;
+}
+
+#levelBox {
+    text-align: center;
+    color: #ffda83;
+}
+
+#boost {
+    text-align: right;
+}
+
+#progressTrack {
+    width: 100%;
+    height: 6px;
+    background: #353535;
+    margin-top: 5px;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+#progressFill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #b51b19, #ffb128);
+    transform-origin: left;
+    transform: scaleX(0);
+}
+
+#notice {
+    position: absolute;
+    top: 20%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: clamp(26px, 5vw, 70px);
+    color: #ffe28b;
+    font-weight: 900;
+    font-style: italic;
+    text-shadow: 3px 3px 5px black;
+    pointer-events: none;
+    z-index: 5;
+}
+
+#overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    text-align: center;
+}
+
+#overlay h1 {
+    margin: 0;
+    color: #ff4239;
+    font-size: clamp(34px, 7vw, 95px);
+    font-style: italic;
+    font-weight: 900;
+    text-shadow: 3px 4px #570000;
+}
+
+#stats {
+    font-size: clamp(14px, 2vw, 25px);
+    font-weight: bold;
+    line-height: 1.6;
+}
+
+#overlayButtons {
+    display: flex;
+    gap: 12px;
+}
+
+#overlayButtons button {
+    font-size: 16px;
+    padding: 15px 26px;
+}
+
+#primaryButton {
+    background: #a71919;
+    border-color: #ef5656;
+}
+
+#controls {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+#controls button {
+    height: clamp(60px, 12dvh, 100px);
+    font-size: clamp(23px, 5vw, 38px);
+    font-weight: 900;
+    border-radius: 10px;
+    border-bottom-width: 5px;
+    touch-action: none;
+}
+
+#leftButton, #rightButton {
+    width: 25%;
+    color: white;
+    background: #202e46;
+}
+
+#fireButton {
+    margin-left: auto;
+    width: 40%;
+    background: linear-gradient(#df2d2d, #891111);
+    border-color: #f55b54;
+    font-size: clamp(20px, 4vw, 32px) !important;
+    letter-spacing: 2px;
+}
+
+#controls .pressed {
+    background: #52698c;
+}
+
+#fireButton.pressed {
+    background: #ff4438;
+}
+
+#desktopHelp {
+    color: #c7cbd3;
+    text-align: center;
+    font-size: 13px;
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+#loading {
+    color: #ffdf92;
+    font-size: 13px;
+    font-weight: bold;
+    text-shadow: 1px 1px black;
+}
+
+@media (max-width: 850px) {
+    header strong {
+        display: none;
+    }
+
+    header button, header a {
+        font-size: 10px;
+        padding: 10px 9px;
+    }
+
+    #hud {
+        padding: 8px;
+        gap: 5px;
+    }
+
+    #menuContent {
+        width: 75%;
+    }
+
+    #difficultyButtons {
+        gap: 5px;
+    }
+}
+
+@media (orientation: portrait) {
+    #titleContainer {
+        aspect-ratio: auto;
+        height: 100%;
+        background: #06080d;
+    }
+
+    #titleArt {
+        object-position: center 12%;
+    }
+
+    #menuContent {
+        top: 68%;
+        width: 96%;
+        gap: 17px;
+    }
+
+    #menuContent h2 {
+        font-size: 18px;
+    }
+
+    #difficultyButtons button {
+        padding: 18px 4px;
+        font-size: 15px;
+    }
+
+    #menuHelp {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    #controls button {
+        height: clamp(65px, 10dvh, 95px);
+    }
+}
+
+@media (max-height: 460px) {
+    #app {
+        gap: 3px;
+    }
+
+    header button, header a {
+        padding: 7px 10px;
+        font-size: 10px;
+    }
+
+    #controls button {
+        height: 50px;
+        font-size: 23px;
+    }
+
+    #menuContent {
+        gap: 5px;
+    }
+
+    #difficultyButtons button {
+        padding: 9px 4px;
+    }
+
+    #menuHelp {
+        font-size: 10px;
+    }
+
+    #hud {
+        padding: 5px 10px;
+    }
+
+    #overlay {
+        gap: 8px;
+    }
+}
+</style>
+</head>
+
 <body>
-<main id="app">
-<header><strong>ICE RAID <em>VS ALIENS</em></strong>
-<button id="pause" hidden>PAUSE</button><button id="sound">SOUND ON</button><button id="full">FULLSCREEN</button><a href="./index.html" target="_blank" rel="noopener">NEW TAB ↗</a></header>
-<div id="stage">
-<canvas id="field" width="1920" height="1080"></canvas>
-<div id="hud" hidden><div id="score"></div><div id="meter"><span id="level"></span><progress id="bar" max="500" value="0"></progress></div><div id="boost"></div></div>
-<div id="notice"></div>
-<section id="panel"><img id="art" hidden alt="ICE Raid vs Aliens"><h1 id="headline"></h1><div id="prompt"></div><div id="options"></div><div id="desc"></div></section>
-</div>
-<div id="pad" hidden><button data-key="left" aria-label="Move left">◀︎</button><button data-key="right" aria-label="Move right">▶︎</button><button data-key="fire">FIRE</button></div>
-<footer>← → or A / D to move　·　Space to fire　·　P or Esc to pause　·　Catch a crown for 10 seconds of rapid fire</footer>
-</main>
-<script>
-'use strict';
-const $=s=>document.getElementById(s),canvas=$('field'),ctx=canvas.getContext('2d'),touch=!!navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches;
-const images={},audioFiles={};
-const files={background:'background.png',title:'title_screen copy.png',player:'player_ship copy.png',enemy:'demon_copy.png',bullet:'bullet_copy.png',crown:'rapidfire_copy.png',music:'',shot:'blaster2.wav',quote:'quote.m4a',alien:'alien2.mp3'};
-function load(k,name){
- let img=new Image();img.onload=()=>{images[k]=img;if(k==='title'&&state==='menu')menu()};
- img.onerror=()=>{$('desc').textContent='Missing image — '+name}
- img.src=encodeURI(name)
-}
-let world=1920,muted=false,voices=[],state='menu',mode=1,points=0,lvl=1,player=960,rapid=0,cd=0,drop=4,elapsed=0,quote=20,alien=25,announce=0
-let enemies=[],shots=[],crowns=[],keys=new Set(),pointers=new Map(),aim=null
-const modes=['EASY','MEDIUM','HARD'],rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
-for(const [k,file] of Object.entries(files)){
- if(file.endsWith('png'))load(k,file)
- else{
- const a=audioFiles[k]=new Audio();a.preload='auto';a.loop=k==='music';a.volume=k==='music'?.34:k==='shot'?.42:.84
- a.src=file
- }}
-// Decode the blaster once for overlapping bursts. Local files can use the audio pool.
-let ac,buffer,gain,voice=0
-function readySound(){
- try{
- if(!ac){
- ac=new (window.AudioContext||window.webkitAudioContext)()
- gain=ac.createGain();gain.gain.value=.36;gain.connect(ac.destination)
- if(location.protocol!=='file:')fetch(files.shot).then(r=>r.arrayBuffer()).then(data=>ac.decodeAudioData(data)).then(b=>buffer=b).catch(()=>{})
- }
- if(ac.state!=='running')ac.resume().catch(()=>{})
- }catch{}
-}
-function play(k){
- if(muted)return
- if(gain&&gain.gain.value===0)gain.gain.value=.36
- let a=audioFiles[k]
- if(a.error)return
- if(k==='shot'){
- if(buffer&&ac.state==='running'){
- const src=ac.createBufferSource();src.buffer=buffer;src.connect(gain);src.start();return
- }
- const i=voice++%4
- a=voices[i]??(voices[i]=i?a.cloneNode():a);a.volume=.36
- if(a.readyState)a.currentTime=0
- }
- a.play().catch(()=>{})
-}
-function silence(){if(gain)gain.gain.value=0;for(let a of [...Object.values(audioFiles),...voices])a.pause()}
-function clearKeys(){keys.clear();pointers.clear();aim=null;document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'))}
-function view(s){$('app').classList.toggle('touch',touch);$('app').classList.toggle('playing',s==='run');$('panel').classList.toggle('title',s==='menu');
- clearKeys();state=s;let playing=s==='run'
- $('pad').hidden=!(touch&&playing);$('panel').hidden=playing;$('hud').hidden=!playing;$('pause').hidden=!playing
- $('notice').textContent=''
- canvas.hidden=s==="menu";if(playing){fit();last=performance.now()}
- if(playing)play('music');else silence();draw()
-}
-function panel(title,tag,info,choices){
- $('headline').innerHTML=title;$('art').hidden=true;$('headline').hidden=false;$('prompt').textContent=tag;$('desc').textContent=info;$('options').replaceChildren()
- for(let [label,fn] of choices){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('options').append(b)}
-}
-function menu(){
- view('menu');panel('ICE RAID<span>VS ALIENS</span>','Choose difficulty',touch?'Drag to move or use the arrows. Tap FIRE to shoot.':'Choose 1, 2 or 3 to start.',modes.map((m,i)=>[m,()=>start(i)]))
- if(images.title){$('art').src=images.title.src;$('art').hidden=false;$('headline').hidden=true}
-}
-function pause(){
- if(state==='run'){view('paused');panel('PAUSED',modes[mode]+' · LEVEL '+lvl,'Score '+points,[['RESUME',()=>view('run')],['MAIN MENU',menu]])}
- else if(state==='paused')view('run')
-}
-function best(){try{return Number(localStorage.getItem('raid-'+mode))||0}catch{return 0}}
-function over(){
- view('over');
- let high=Math.max(best(),points);try{localStorage.setItem('raid-'+mode,high)}catch{}
- panel('GAME OVER',modes[mode]+' · LEVEL '+lvl,'Score '+points+'   /   Best '+high,[['PLAY AGAIN',()=>start(mode)],['MAIN MENU',menu]])
-}
-function spawn(){return {x:rand(60,world-60),y:rand(-240,-40)}}
-function populate(){while(enemies.length<Math.min(28,lvl+2+mode))enemies.push(spawn())}
-function start(i){
- if(Object.keys(images).length<6){$('desc').textContent='Waiting for game images. Check filenames if loading stalls.';return}
- readySound();world=innerHeight>innerWidth?1080:1920;mode=i;lvl=1;points=rapid=cd=elapsed=0;player=world/2;quote=20;alien=25;announce=1.25;drop=rand(3,7)
- shots=[];crowns=[];enemies=[];populate();view('run');hud()
-}
-let scoreCache=-1,boostCache=''
-function hud(){
- const boost=rapid>0?'RAPID '+Math.ceil(rapid)+'s':modes[mode]
- if(boost!==boostCache){$('boost').textContent=boostCache=boost}
- if(points===scoreCache)return
- scoreCache=points
- $('score').textContent='SCORE '+points;$('level').textContent='LV '+lvl+' · '+(points%500)+' / 500';$('bar').value=points%500
 
+<div id="app">
+
+    <header>
+        <strong>
+            ICE RAID <span class="red">VS ALIENS</span>
+        </strong>
+
+        <button id="pauseButton" hidden>PAUSE</button>
+
+        <button id="soundButton">SOUND ON</button>
+
+        <button id="fullscreenButton">FULLSCREEN</button>
+
+        <a href="./index.html"
+           target="_blank"
+           rel="noopener">
+            NEW TAB ↗
+        </a>
+    </header>
+
+    <div id="stage">
+
+        <canvas id="game" hidden></canvas>
+
+        <div id="hud" hidden>
+            <div id="score">SCORE 0</div>
+
+            <div id="levelBox">
+                <div id="level">LEVEL 1</div>
+                <div id="progressTrack">
+                    <div id="progressFill"></div>
+                </div>
+            </div>
+
+            <div id="boost">MEDIUM</div>
+        </div>
+
+        <div id="notice"></div>
+
+        <div id="menu">
+
+            <div id="titleContainer">
+
+                <img
+                    id="titleArt"
+                    src="title_screen copy.png"
+                    alt="ICE Raid vs Aliens"
+                    draggable="false">
+
+                <div id="menuContent">
+
+                    <h2>CHOOSE DIFFICULTY</h2>
+
+                    <div id="difficultyButtons">
+                        <button data-mode="0">EASY</button>
+                        <button data-mode="1">MEDIUM</button>
+                        <button data-mode="2">HARD</button>
+                    </div>
+
+                    <p id="menuHelp"></p>
+
+                    <div id="loading">LOADING...</div>
+
+                </div>
+            </div>
+        </div>
+
+        <div id="overlay" hidden>
+
+            <h1 id="overlayTitle">GAME OVER</h1>
+
+            <div id="stats"></div>
+
+            <div id="overlayButtons">
+                <button id="primaryButton">RETRY</button>
+                <button id="menuButton">MAIN MENU</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="controls" hidden>
+        <button id="leftButton">◀</button>
+        <button id="rightButton">▶</button>
+        <button id="fireButton">FIRE</button>
+    </div>
+
+    <div id="desktopHelp">
+        ← → or A / D to move &nbsp; • &nbsp;
+        SPACE to fire &nbsp; • &nbsp;
+        P to pause &nbsp; • &nbsp;
+        Collect crowns for rapid fire
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+// ==========================================
+// GAME CONFIGURATION
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("game");
+const ctx = canvas.getContext("2d", {
+    alpha: true
+});
+
+const isTouch =
+    navigator.maxTouchPoints > 0 ||
+    window.matchMedia("(pointer: coarse)").matches;
+
+const MODES = ["EASY", "MEDIUM", "HARD"];
+
+const SETTINGS = {
+    playerSpeed: 420,
+    bulletSpeed: 900,
+    playerSize: 120,
+    enemySize: 120,
+    normalFireDelay: 20 / 60,
+    rapidFireDelay: 5 / 60,
+    rapidDuration: 10,
+    pointsPerEnemy: 10,
+    pointsPerLevel: 500,
+    maximumEnemies: 28,
+    crownSpeed: 180
+};
+
+const GAME_HEIGHT = 1080;
+
+let worldWidth = 1920;
+
+let state = "menu";
+let difficulty = 1;
+let score = 0;
+let level = 1;
+let highScore = 0;
+
+let playerX = 960;
+const playerY = 1000;
+
+let rapidTime = 0;
+let fireCooldown = 0;
+let crownTimer = 4;
+let elapsed = 0;
+let nextQuote = 20;
+let nextAlienSound = 25;
+let levelNotice = 0;
+
+let enemies = [];
+let bullets = [];
+let crowns = [];
+
+let muted = false;
+let loaded = false;
+
+let lastFrame = performance.now();
+
+const random = (min, max) =>
+    min + Math.random() * (max - min);
+
+const clamp = (number, min, max) =>
+    Math.max(min, Math.min(max, number));
+
+try {
+    highScore =
+        Number(localStorage.getItem("iceRaidHighScore")) || 0;
+} catch (error) {}
+
+$("desktopHelp").hidden = isTouch;
+
+$("menuHelp").textContent = isTouch
+    ? "Use the arrows or drag to move. Tap FIRE to shoot."
+    : "Press 1, 2 or 3 to select difficulty.";
+
+// ==========================================
+// ORIGINAL IMAGE ASSETS
+// ==========================================
+
+const images = {};
+
+const imageFiles = {
+    background: "background.png",
+    player: "player_ship copy.png",
+    enemy: "demon_copy.png",
+    crown: "rapidfire_copy.png"
+};
+
+function loadImage(key, filename) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+
+        img.onload = () => {
+            images[key] = img;
+            resolve();
+        };
+
+        img.onerror = () => reject(filename);
+
+        img.src = filename;
+    });
 }
-function fire(){
- if(cd>0||state!=='run')return
- shots.push({x:player,y:922});cd=rapid>0?5/60:20/60;play('shot')
+
+Promise.all(
+    Object.entries(imageFiles).map(
+        ([key, filename]) => loadImage(key, filename)
+    )
+).then(() => {
+    loaded = true;
+    $("loading").hidden = true;
+    createGlow();
+}).catch(filename => {
+    $("loading").textContent =
+        "Missing image — " + filename;
+});
+
+// ==========================================
+// OPTIMIZED AUDIO ENGINE
+// ==========================================
+
+// Music streams independently.
+// Sound effects are decoded once when possible.
+// Rapid fire never uses an external sound file.
+
+const music = new Audio("music.mp3");
+music.loop = true;
+music.volume = 0.34;
+music.preload = "auto";
+
+const soundFiles = {
+    shot: "blaster2.wav",
+    alien: "alien2.mp3",
+    quote: "quote.m4a"
+};
+
+let audioContext = null;
+let masterGain = null;
+let rapidBuffer = null;
+let lastRapidSound = -1;
+
+const soundBuffers = {};
+const fallbackSounds = {};
+
+let audioStarted = false;
+
+for (const [key, filename] of Object.entries(soundFiles)) {
+    const audio = new Audio(filename);
+
+    audio.preload = "auto";
+    audio.volume = key === "shot" ? 0.38 : 0.8;
+
+    fallbackSounds[key] = audio;
 }
-function held(k){return keys.has(k)||[...pointers.values()].includes(k)}
-function tick(dt){
- elapsed+=dt;rapid=Math.max(0,rapid-dt);cd=Math.max(0,cd-dt);announce-=dt
- let move=Number(held('right'))-Number(held('left'))
- if(aim!==null)move=clamp((aim-player)/(420*dt),-1,1)
- player=clamp(player+420*move*dt,60,world-60)
- if(rapid&&held('fire'))fire()
- if((drop-=dt)<=0){crowns.push({x:rand(60,world-60),y:-55});drop=rand(3,7)}
- if(elapsed>=quote){play('quote');quote=elapsed+rand(20,21)}
- if(elapsed>=alien){play('alien');alien=elapsed+rand(25,26)}
- for(let e of enemies){e.y+=Math.min(600,60+30*lvl)*[.78,1,1.25][mode]*dt;if(e.y>1140)Object.assign(e,spawn())}
- crowns=crowns.filter(c=>{c.y+=180*dt;if(Math.abs(c.x-player)<120&&Math.abs(c.y-1000)<120){rapid=10;cd=0;;return false}return c.y<1140})
- shots=shots.filter(b=>{
- b.y-=900*dt;let hit=false
- for(let e of enemies)if(Math.abs(e.x-b.x)<67.5&&Math.abs(e.y-b.y)<82.5){
- hit=true;points+=10;Object.assign(e,spawn());}
- return !hit&&b.y>-23
- })
- if(points>=lvl*500){lvl++;populate();announce=1.35;}
- if(enemies.some(e=>Math.abs(e.x-player)<120&&Math.abs(e.y-1000)<120)){over();return}
- const notice=announce>0?'LEVEL '+lvl:'';if($('notice').textContent!==notice)$('notice').textContent=notice;hud()
+
+function initializeAudio() {
+    try {
+        if (!audioContext) {
+            const AudioEngine =
+                window.AudioContext ||
+                window.webkitAudioContext;
+
+            if (!AudioEngine) return;
+
+            audioContext = new AudioEngine({
+                latencyHint: "interactive"
+            });
+
+            masterGain = audioContext.createGain();
+
+            masterGain.gain.value = muted ? 0 : 1;
+
+            masterGain.connect(audioContext.destination);
+
+            createRapidSound();
+        }
+
+        if (audioContext.state !== "running") {
+            audioContext.resume().catch(() => {});
+        }
+
+        if (!audioStarted) {
+            audioStarted = true;
+
+            for (const [key, filename]
+                of Object.entries(soundFiles)) {
+
+                fetch(filename)
+                    .then(response => {
+                        if (!response.ok) throw new Error();
+                        return response.arrayBuffer();
+                    })
+                    .then(data =>
+                        audioContext.decodeAudioData(data)
+                    )
+                    .then(buffer => {
+                        soundBuffers[key] = buffer;
+                    })
+                    .catch(() => {
+                        // Original audio element remains available.
+                    });
+            }
+        }
+    } catch (error) {
+        // Gameplay continues when audio is unavailable.
+    }
 }
-function sprite(k,x,y,w=120,h=120){
- if(images[k])ctx.drawImage(images[k],x-w/2,y-h/2,w,h)
+
+// ==========================================
+// GENERATED RAPID-FIRE SOUND
+// ==========================================
+
+// A short synthesized laser is generated once.
+// Every rapid-fire shot reuses the same buffer.
+
+function createRapidSound() {
+    if (!audioContext || rapidBuffer) return;
+
+    const rate = audioContext.sampleRate;
+    const duration = 0.055;
+    const length = Math.floor(rate * duration);
+
+    rapidBuffer = audioContext.createBuffer(
+        1,
+        length,
+        rate
+    );
+
+    const samples = rapidBuffer.getChannelData(0);
+
+    let phase = 0;
+
+    for (let i = 0; i < length; i++) {
+        const time = i / rate;
+        const progress = i / length;
+
+        const frequency =
+            1250 * Math.exp(-3.4 * progress);
+
+        phase += 2 * Math.PI * frequency / rate;
+
+        const envelope =
+            Math.min(1, time * 1800) *
+            (1 - progress) *
+            (1 - progress);
+
+        const wave =
+            Math.sin(phase) * 0.70 +
+            Math.sin(phase * 2) * 0.20 +
+            Math.sin(phase * 3) * 0.10;
+
+        samples[i] = wave * envelope * 0.24;
+    }
 }
-// Keep physics in original coordinates and scale only the display.
-let glow
-function fit(){
- if(state==='menu')return
- const box=$('stage'),scale=Math.min(box.clientWidth/world,box.clientHeight/1080)
- if(!scale)return
- const ratio=Math.min(touch?.67:1,scale*Math.min(devicePixelRatio,1.5))
- canvas.style.cssText='margin:auto;background:center/cover no-repeat url("background.png");width:'+world*scale+'px;height:'+1080*scale+'px'
- canvas.width=Math.round(world*ratio);canvas.height=Math.round(1080*ratio)
- ctx.setTransform(canvas.width/world,0,0,canvas.height/1080,0,0)
- draw()
+
+function playRapidSound() {
+    if (
+        muted ||
+        !audioContext ||
+        !rapidBuffer ||
+        audioContext.state !== "running"
+    ) return;
+
+    const now = audioContext.currentTime;
+
+    // Prevent excess sound events during frame drops.
+    if (now - lastRapidSound < 0.070) return;
+
+    lastRapidSound = now;
+
+    const source = audioContext.createBufferSource();
+
+    source.buffer = rapidBuffer;
+    source.connect(masterGain);
+    source.start();
 }
-if(window.ResizeObserver)new ResizeObserver(fit).observe($('stage'))
-else addEventListener('resize',fit)
-function draw(){
- if(state==='menu')return
- ctx.clearRect(0,0,world,1080)
- for(let e of enemies)sprite('enemy',e.x,e.y)
- for(let c of crowns)sprite('crown',c.x,c.y)
- for(let b of shots)sprite('bullet',b.x,b.y,15,45)
- if(rapid){
- if(!glow){
- glow=document.createElement('canvas');glow.width=glow.height=240
- const g=glow.getContext('2d');g.shadowColor='#ffdf47';g.shadowBlur=32;g.drawImage(images.player,60,60,120,120)
- }
- ctx.drawImage(glow,player-120,880)
- }else sprite('player',player,1000)
+
+// ==========================================
+// ORIGINAL SOUND EFFECTS
+// ==========================================
+
+function playSound(key) {
+    if (muted) return;
+
+    if (
+        audioContext &&
+        audioContext.state === "running" &&
+        soundBuffers[key]
+    ) {
+        const source =
+            audioContext.createBufferSource();
+
+        const gain = audioContext.createGain();
+
+        gain.gain.value =
+            key === "shot" ? 0.36 : 0.80;
+
+        source.buffer = soundBuffers[key];
+
+        source.connect(gain);
+        gain.connect(masterGain);
+
+        source.start();
+
+        return;
+    }
+
+    const audio = fallbackSounds[key];
+
+    if (!audio || audio.error) return;
+
+    try {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+    } catch (error) {}
 }
-let last=performance.now()
-function frame(now){
- let dt=Math.min(.1,(now-last)/1000);last=now
- if(state==='run'){
- while(dt>0&&state==='run'){let step=Math.min(dt,1/60);tick(step);dt-=step}
- draw()
- }
- requestAnimationFrame(frame)
+
+function startMusic() {
+    if (muted || state !== "playing") return;
+
+    if (masterGain) {
+        masterGain.gain.value = 1;
+    }
+
+    music.play().catch(() => {});
 }
-const bind={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'fire'}
-addEventListener('keydown',ev=>{
- if(ev.code==='Space'&&state==='run')ev.preventDefault()
- if(ev.repeat)return
- if(ev.key==='Escape'||ev.code==='KeyP'){pause();return}
- if(state!=='run'){
- if(['1','2','3'].includes(ev.key))$('options').children[+ev.key-1]?.click()
- return
- }
- if(bind[ev.code]){ev.preventDefault();keys.add(bind[ev.code]);if(ev.code==='Space')fire()}
-})
-addEventListener('keyup',ev=>keys.delete(bind[ev.code]))
-function updateButtons(){document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('on',held(b.dataset.key)))}
-$('pad').onpointerdown=e=>{
- let b=e.target.closest('[data-key]');if(!b||state!=='run')return
- e.preventDefault();b.setPointerCapture(e.pointerId)
- pointers.set(e.pointerId,b.dataset.key);updateButtons()
- if(b.dataset.key==='fire')fire()
+
+function stopAudio() {
+    music.pause();
+
+    if (masterGain) {
+        masterGain.gain.value = 0;
+    }
+
+    for (const sound of Object.values(fallbackSounds)) {
+        sound.pause();
+    }
 }
-function target(e){
- let rect=canvas.getBoundingClientRect(),scale=Math.min(rect.width/world,rect.height/1080)
- aim=clamp((e.clientX-rect.left-rect.width/2)/scale+world/2,60,world-60)
+
+$("soundButton").onclick = () => {
+    muted = !muted;
+
+    $("soundButton").textContent =
+        muted ? "SOUND OFF" : "SOUND ON";
+
+    if (muted) {
+        stopAudio();
+    } else {
+        initializeAudio();
+
+        if (masterGain) masterGain.gain.value = 1;
+
+        startMusic();
+    }
+};
+
+// ==========================================
+// GENERATED PIXEL ART MISSILE
+// ==========================================
+
+// This missile is generated once.
+// No bullet image file is required.
+
+const pixelBullet = document.createElement("canvas");
+
+pixelBullet.width = 9;
+pixelBullet.height = 25;
+
+const bulletContext =
+    pixelBullet.getContext("2d");
+
+bulletContext.imageSmoothingEnabled = false;
+
+const bulletColors = {
+    1: "#14181c",
+    2: "#606c78",
+    3: "#b8c4ce",
+    4: "#ffffff",
+    5: "#ff2929",
+    6: "#ff7300",
+    7: "#ffdb00",
+    8: "#fff8b0"
+};
+
+const bulletPixels = [
+    "000010000",
+    "000151000",
+    "000151000",
+    "001555100",
+    "001343100",
+    "001343100",
+    "001343100",
+    "001343100",
+    "001343100",
+    "001343100",
+    "001343100",
+    "001343100",
+    "001232100",
+    "011232110",
+    "015232510",
+    "115232511",
+    "150111051",
+    "100666001",
+    "000676000",
+    "000787000",
+    "000787000",
+    "000676000",
+    "000070000",
+    "000060000",
+    "000050000"
+];
+
+for (let y = 0; y < bulletPixels.length; y++) {
+    for (let x = 0; x < bulletPixels[y].length; x++) {
+        const color =
+            bulletColors[bulletPixels[y][x]];
+
+        if (color) {
+            bulletContext.fillStyle = color;
+            bulletContext.fillRect(x, y, 1, 1);
+        }
+    }
 }
-canvas.onpointerdown=e=>{
- if(state!=='run')return
- canvas.setPointerCapture(e.pointerId)
- if(e.pointerType==='mouse')fire()
- else{pointers.set(e.pointerId,'drag');target(e)}
+
+// ==========================================
+// CACHED RAPID-FIRE PLAYER GLOW
+// ==========================================
+
+let glowingPlayer = null;
+
+function createGlow() {
+    glowingPlayer = document.createElement("canvas");
+
+    glowingPlayer.width = 220;
+    glowingPlayer.height = 220;
+
+    const glowContext =
+        glowingPlayer.getContext("2d");
+
+    glowContext.shadowColor = "#ffdb35";
+    glowContext.shadowBlur = 28;
+
+    glowContext.drawImage(
+        images.player,
+        50,
+        50,
+        120,
+        120
+    );
 }
-canvas.onpointermove=e=>{if(pointers.get(e.pointerId)==='drag')target(e)}
-for(const kind of ['pointercancel','pointerup','lostpointercapture'])addEventListener(kind,e=>{
- if(pointers.get(e.pointerId)==='drag')aim=null
- pointers.delete(e.pointerId);updateButtons()
-})
-for(const kind of ['contextmenu','dblclick','gesturestart','gesturechange','selectstart','dragstart'])document.addEventListener(kind,e=>e.preventDefault(),{passive:false})
-document.addEventListener('touchmove',e=>{e.preventDefault()},{passive:false})
-$('pause').onclick=pause
-function autoPause(){clearKeys();if(state==='run')pause()}
-window.addEventListener('blur',autoPause)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()})
-window.addEventListener('resize',clearKeys)
-$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'SOUND OFF':'SOUND ON';if(muted)silence();else if(state==='run')play('music')}
-$('full').onclick=async()=>{
- try{
- if(document.fullscreenElement)await document.exitFullscreen()
- else if(document.documentElement.requestFullscreen&&document.fullscreenEnabled)await document.documentElement.requestFullscreen()
- else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen()
- else window.open('./index.html','_blank','noopener')
- }catch{$('full').textContent='USE NEW TAB'}
+
+// ==========================================
+// RESPONSIVE DISPLAY
+// ==========================================
+
+function resizeGame() {
+    if (state === "menu") return;
+
+    const stage = $("stage");
+
+    const availableWidth = stage.clientWidth;
+    const availableHeight = stage.clientHeight;
+
+    const displayScale = Math.min(
+        availableWidth / worldWidth,
+        availableHeight / GAME_HEIGHT
+    );
+
+    if (displayScale <= 0) return;
+
+    // Limit internal resolution on mobile devices.
+    const renderScale = Math.min(
+        isTouch ? 0.67 : 1,
+        displayScale *
+        Math.min(window.devicePixelRatio || 1, 1.5)
+    );
+
+    const newWidth = Math.max(
+        1,
+        Math.round(worldWidth * renderScale)
+    );
+
+    const newHeight = Math.max(
+        1,
+        Math.round(GAME_HEIGHT * renderScale)
+    );
+
+    canvas.style.width =
+        worldWidth * displayScale + "px";
+
+    canvas.style.height =
+        GAME_HEIGHT * displayScale + "px";
+
+    if (
+        canvas.width !== newWidth ||
+        canvas.height !== newHeight
+    ) {
+        canvas.width = newWidth;
+        canvas.height = newHeight;
+    }
+
+    ctx.setTransform(
+        canvas.width / worldWidth,
+        0,
+        0,
+        canvas.height / GAME_HEIGHT,
+        0,
+        0
+    );
+
+    drawGame();
 }
-document.onfullscreenchange=()=>$('full').textContent=document.fullscreenElement?'EXIT FULL':'FULLSCREEN'
-if(!document.fullscreenEnabled&&!document.documentElement.webkitRequestFullscreen)$('full').hidden=true
-menu();requestAnimationFrame(frame)
-</script></body></html>
+
+if ("ResizeObserver" in window) {
+    const resizeObserver =
+        new ResizeObserver(resizeGame);
+
+    resizeObserver.observe($("stage"));
+}
+
+window.addEventListener("resize", resizeGame);
+
+// ==========================================
+// PLAYER INPUT
+// ==========================================
+
+const keys = new Set();
+const touches = new Map();
+
+let dragTarget = null;
+
+function isHeld(action) {
+    if (keys.has(action)) return true;
+
+    for (const value of touches.values()) {
+        if (value === action) return true;
+    }
+
+    return false;
+}
+
+function clearInput() {
+    keys.clear();
+    touches.clear();
+    dragTarget = null;
+
+    $("leftButton").classList.remove("pressed");
+    $("rightButton").classList.remove("pressed");
+    $("fireButton").classList.remove("pressed");
+}
+
+const keyMap = {
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    KeyA: "left",
+    KeyD: "right",
+    Space: "fire"
+};
+
+window.addEventListener("keydown", event => {
+    const action = keyMap[event.code];
+
+    if (
+        state === "playing" &&
+        (action || event.code === "ArrowUp" ||
+        event.code === "ArrowDown")
+    ) {
+        event.preventDefault();
+    }
+
+    if (event.repeat) return;
+
+    if (
+        event.code === "KeyP" ||
+        event.code === "Escape"
+    ) {
+        if (state === "playing") {
+            pauseGame();
+        } else if (state === "paused") {
+            resumeGame();
+        }
+
+        return;
+    }
+
+    if (state === "menu") {
+        if (event.code === "Digit1") startGame(0);
+        if (event.code === "Digit2") startGame(1);
+        if (event.code === "Digit3") startGame(2);
+        return;
+    }
+
+    if (state === "over") {
+        if (event.code === "Enter") {
+            startGame(difficulty);
+        }
+        return;
+    }
+
+    if (state !== "playing" || !action) return;
+
+    keys.add(action);
+
+    if (action === "fire") {
+        fire();
+    }
+});
+
+window.addEventListener("keyup", event => {
+    const action = keyMap[event.code];
+
+    if (action) keys.delete(action);
+});
+
+function bindTouchButton(id, action) {
+    const button = $(id);
+
+    button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+
+        if (state !== "playing") return;
+
+        button.setPointerCapture(event.pointerId);
+
+        touches.set(event.pointerId, action);
+
+        button.classList.add("pressed");
+
+        if (action === "fire") {
+            fire();
+        }
+    });
+
+    function release(event) {
+        touches.delete(event.pointerId);
+
+        if (!isHeld(action)) {
+            button.classList.remove("pressed");
+        }
+    }
+
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+}
+
+bindTouchButton("leftButton", "left");
+bindTouchButton("rightButton", "right");
+bindTouchButton("fireButton", "fire");
+
+function updateDrag(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    dragTarget = clamp(
+        (event.clientX - rect.left) /
+        rect.width * worldWidth,
+        60,
+        worldWidth - 60
+    );
+}
+
+canvas.addEventListener("pointerdown", event => {
+    if (state !== "playing") return;
+
+    event.preventDefault();
+
+    canvas.setPointerCapture(event.pointerId);
+
+    if (event.pointerType === "mouse") {
+        touches.set(event.pointerId, "fire");
+        fire();
+    } else {
+        touches.set(event.pointerId, "drag");
+        updateDrag(event);
+    }
+});
+
+canvas.addEventListener("pointermove", event => {
+    if (touches.get(event.pointerId) === "drag") {
+        updateDrag(event);
+    }
+});
+
+function releaseCanvas(event) {
+    if (touches.get(event.pointerId) === "drag") {
+        dragTarget = null;
+    }
+
+    touches.delete(event.pointerId);
+}
+
+canvas.addEventListener("pointerup", releaseCanvas);
+canvas.addEventListener("pointercancel", releaseCanvas);
+canvas.addEventListener(
+    "lostpointercapture",
+    releaseCanvas
+);
+
+// ==========================================
+// PREVENT MOBILE ZOOM AND SELECTION
+// ==========================================
+
+document.addEventListener("contextmenu", event => {
+    event.preventDefault();
+});
+
+document.addEventListener("selectstart", event => {
+    event.preventDefault();
+});
+
+document.addEventListener("dragstart", event => {
+    event.preventDefault();
+});
+
+document.addEventListener("dblclick", event => {
+    event.preventDefault();
+});
+
+document.addEventListener("gesturestart", event => {
+    event.preventDefault();
+}, { passive: false });
+
+document.addEventListener("gesturechange", event => {
+    event.preventDefault();
+}, { passive: false });
+
+document.addEventListener("touchmove", event => {
+    event.preventDefault();
+}, { passive: false });
+
+// ==========================================
+// FULLSCREEN
+// ==========================================
+
+$("fullscreenButton").onclick = async () => {
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+
+        } else if (document.webkitFullscreenElement) {
+            document.webkitExitFullscreen();
+
+        } else if (
+            document.documentElement.requestFullscreen &&
+            document.fullscreenEnabled
+        ) {
+            await document.documentElement.requestFullscreen();
+
+        } else if (
+            document.documentElement.webkitRequestFullscreen
+        ) {
+            document.documentElement.webkitRequestFullscreen();
+
+        } else {
+            window.open(
+                "./index.html",
+                "_blank",
+                "noopener"
+            );
+        }
+    } catch (error) {
+        $("fullscreenButton").textContent = "USE NEW TAB";
+    }
+};
+
+function fullscreenChanged() {
+    const fullscreen =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement;
+
+    $("fullscreenButton").textContent =
+        fullscreen ? "EXIT FULL" : "FULLSCREEN";
+
+    resizeGame();
+}
+
+document.addEventListener(
+    "fullscreenchange",
+    fullscreenChanged
+);
+
+document.addEventListener(
+    "webkitfullscreenchange",
+    fullscreenChanged
+);
+
+// ==========================================
+// ENEMY GENERATION
+// ==========================================
+
+function createEnemy() {
+    return {
+        x: random(60, worldWidth - 60),
+        y: random(-240, -40)
+    };
+}
+
+function resetEnemy(enemy) {
+    enemy.x = random(60, worldWidth - 60);
+    enemy.y = random(-240, -40);
+}
+
+function populateEnemies() {
+    const startingEnemies = [3, 4, 5][difficulty];
+
+    const count = Math.min(
+        SETTINGS.maximumEnemies,
+        startingEnemies + level - 1
+    );
+
+    while (enemies.length < count) {
+        enemies.push(createEnemy());
+    }
+}
+
+// ==========================================
+// SCORE AND HUD
+// ==========================================
+
+let cachedScore = -1;
+let cachedLevel = -1;
+let cachedBoost = "";
+let cachedNotice = "";
+
+function updateHUD() {
+    if (
+        score !== cachedScore ||
+        level !== cachedLevel
+    ) {
+        cachedScore = score;
+        cachedLevel = level;
+
+        $("score").textContent = "SCORE " + score;
+
+        const progress =
+            score % SETTINGS.pointsPerLevel;
+
+        $("level").textContent =
+            "LV " + level +
+            " · " + progress +
+            " / " + SETTINGS.pointsPerLevel;
+
+        $("progressFill").style.transform =
+            "scaleX(" +
+            (progress / SETTINGS.pointsPerLevel) +
+            ")";
+    }
+
+    const boostText = rapidTime > 0
+        ? "RAPID " + Math.ceil(rapidTime) + "s"
+        : MODES[difficulty];
+
+    if (boostText !== cachedBoost) {
+        cachedBoost = boostText;
+
+        $("boost").textContent = boostText;
+
+        $("boost").style.color =
+            rapidTime > 0 ? "#ffdc45" : "#ffffff";
+    }
+
+    const noticeText = levelNotice > 0
+        ? "LEVEL " + level
+        : "";
+
+    if (noticeText !== cachedNotice) {
+        cachedNotice = noticeText;
+        $("notice").textContent = noticeText;
+    }
+}
+
+// ==========================================
+// SHOOTING
+// ==========================================
+
+function fire() {
+    if (
+        state !== "playing" ||
+        fireCooldown > 0
+    ) return;
+
+    bullets.push({
+        x: playerX,
+        y: 922
+    });
+
+    if (rapidTime > 0) {
+        fireCooldown = SETTINGS.rapidFireDelay;
+
+        // Generated audio only during rapid fire.
+        playRapidSound();
+
+    } else {
+        fireCooldown = SETTINGS.normalFireDelay;
+
+        // Original WAV during normal fire.
+        playSound("shot");
+    }
+}
+
+// ==========================================
+// GAME MANAGEMENT
+// ==========================================
+
+function startGame(mode) {
+    if (!loaded) return;
+
+    initializeAudio();
+
+    difficulty = mode;
+
+    worldWidth =
+        window.innerHeight > window.innerWidth
+        ? 1080
+        : 1920;
+
+    score = 0;
+    level = 1;
+
+    playerX = worldWidth / 2;
+
+    rapidTime = 0;
+    fireCooldown = 0;
+
+    elapsed = 0;
+    nextQuote = 20;
+    nextAlienSound = 25;
+
+    levelNotice = 1.4;
+    crownTimer = random(3, 7);
+
+    enemies.length = 0;
+    bullets.length = 0;
+    crowns.length = 0;
+
+    cachedScore = -1;
+    cachedLevel = -1;
+    cachedBoost = "";
+    cachedNotice = "";
+
+    clearInput();
+    populateEnemies();
+
+    state = "playing";
+
+    $("menu").hidden = true;
+    $("overlay").hidden = true;
+
+    canvas.hidden = false;
+
+    $("hud").hidden = false;
+    $("pauseButton").hidden = false;
+    $("controls").hidden = !isTouch;
+
+    $("notice").textContent = "";
+
+    resizeGame();
+    updateHUD();
+
+    lastFrame = performance.now();
+
+    startMusic();
+
+    if (document.activeElement) {
+        document.activeElement.blur();
+    }
+}
+
+function pauseGame() {
+    if (state !== "playing") return;
+
+    state = "paused";
+
+    clearInput();
+    stopAudio();
+
+    $("overlay").hidden = false;
+    $("overlayTitle").textContent = "PAUSED";
+
+    $("stats").innerHTML =
+        "LEVEL " + level +
+        "<br>SCORE " + score;
+
+    $("primaryButton").textContent = "RESUME";
+
+    $("pauseButton").hidden = true;
+    $("controls").hidden = true;
+    $("notice").textContent = "";
+
+    cachedNotice = "";
+}
+
+function resumeGame() {
+    if (state !== "paused") return;
+
+    initializeAudio();
+
+    state = "playing";
+
+    $("overlay").hidden = true;
+    $("pauseButton").hidden = false;
+    $("controls").hidden = !isTouch;
+
+    clearInput();
+
+    lastFrame = performance.now();
+
+    resizeGame();
+    startMusic();
+}
+
+function gameOver() {
+    state = "over";
+
+    stopAudio();
+    clearInput();
+
+    if (score > highScore) {
+        highScore = score;
+
+        try {
+            localStorage.setItem(
+                "iceRaidHighScore",
+                String(highScore)
+            );
+        } catch (error) {}
+    }
+
+    $("overlay").hidden = false;
+
+    $("overlayTitle").textContent = "GAME OVER";
+
+    $("stats").innerHTML =
+        "LEVEL " + level +
+        "<br>SCORE " + score +
+        "<br>HIGH SCORE " + highScore +
+        "<br>" + MODES[difficulty];
+
+    $("primaryButton").textContent = "RETRY";
+
+    $("pauseButton").hidden = true;
+    $("controls").hidden = true;
+    $("notice").textContent = "";
+}
+
+function showMenu() {
+    state = "menu";
+
+    stopAudio();
+    clearInput();
+
+    canvas.hidden = true;
+
+    $("menu").hidden = false;
+    $("overlay").hidden = true;
+    $("hud").hidden = true;
+    $("controls").hidden = true;
+    $("pauseButton").hidden = true;
+
+    $("notice").textContent = "";
+}
+
+document.querySelectorAll("[data-mode]").forEach(button => {
+    button.addEventListener("click", () => {
+        startGame(Number(button.dataset.mode));
+    });
+});
+
+$("pauseButton").onclick = pauseGame;
+
+$("primaryButton").onclick = () => {
+    if (state === "paused") {
+        resumeGame();
+    } else {
+        startGame(difficulty);
+    }
+};
+
+$("menuButton").onclick = showMenu;
+
+window.addEventListener("blur", () => {
+    clearInput();
+
+    if (state === "playing") {
+        pauseGame();
+    }
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state === "playing") {
+        pauseGame();
+    }
+});
+
+// ==========================================
+// GAME PHYSICS
+// ==========================================
+
+function updateGame(dt) {
+    elapsed += dt;
+
+    rapidTime = Math.max(0, rapidTime - dt);
+
+    fireCooldown = Math.max(
+        0,
+        fireCooldown - dt
+    );
+
+    levelNotice -= dt;
+
+    // PLAYER MOVEMENT
+
+    let movement = 0;
+
+    if (isHeld("left")) movement--;
+    if (isHeld("right")) movement++;
+
+    if (dragTarget !== null) {
+        const distance = dragTarget - playerX;
+        const maximumMove = SETTINGS.playerSpeed * dt;
+
+        playerX += clamp(
+            distance,
+            -maximumMove,
+            maximumMove
+        );
+    } else {
+        playerX +=
+            movement * SETTINGS.playerSpeed * dt;
+    }
+
+    playerX = clamp(
+        playerX,
+        60,
+        worldWidth - 60
+    );
+
+    // AUTOMATIC RAPID FIRE
+
+    if (
+        rapidTime > 0 &&
+        isHeld("fire") &&
+        fireCooldown <= 0
+    ) {
+        fire();
+    }
+
+    // CROWN GENERATION
+
+    crownTimer -= dt;
+
+    if (crownTimer <= 0) {
+        crowns.push({
+            x: random(60, worldWidth - 60),
+            y: -55
+        });
+
+        crownTimer = random(3, 7);
+    }
+
+    // ORIGINAL VOICE AND SOUND EFFECTS
+
+    if (elapsed >= nextQuote) {
+        playSound("quote");
+        nextQuote = elapsed + random(20, 21);
+    }
+
+    if (elapsed >= nextAlienSound) {
+        playSound("alien");
+        nextAlienSound = elapsed + random(25, 26);
+    }
+
+    // ENEMY MOVEMENT
+
+    const difficultyMultiplier =
+        [0.78, 1.0, 1.25][difficulty];
+
+    const enemySpeed =
+        Math.min(600, 60 + 30 * level) *
+        difficultyMultiplier;
+
+    for (let i = 0; i < enemies.length; i++) {
+        const enemy = enemies[i];
+
+        enemy.y += enemySpeed * dt;
+
+        if (enemy.y > GAME_HEIGHT + 60) {
+            resetEnemy(enemy);
+        }
+    }
+
+    // CROWN COLLISIONS
+
+    for (let i = crowns.length - 1; i >= 0; i--) {
+        const crown = crowns[i];
+
+        crown.y += SETTINGS.crownSpeed * dt;
+
+        if (
+            Math.abs(crown.x - playerX) < 120 &&
+            Math.abs(crown.y - playerY) < 120
+        ) {
+            rapidTime = SETTINGS.rapidDuration;
+            fireCooldown = 0;
+
+            crowns[i] = crowns[crowns.length - 1];
+            crowns.pop();
+
+        } else if (crown.y > GAME_HEIGHT + 60) {
+            crowns[i] = crowns[crowns.length - 1];
+            crowns.pop();
+        }
+    }
+
+    // BULLET MOVEMENT AND COLLISIONS
+    // Reuses arrays rather than rebuilding them every frame.
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        const bullet = bullets[i];
+
+        bullet.y -= SETTINGS.bulletSpeed * dt;
+
+        let removeBullet = bullet.y < -23;
+
+        if (!removeBullet) {
+            for (let j = 0; j < enemies.length; j++) {
+                const enemy = enemies[j];
+
+                if (
+                    Math.abs(enemy.x - bullet.x) < 67.5 &&
+                    Math.abs(enemy.y - bullet.y) < 82.5
+                ) {
+                    score += SETTINGS.pointsPerEnemy;
+
+                    resetEnemy(enemy);
+
+                    removeBullet = true;
+
+                    break;
+                }
+            }
+        }
+
+        if (removeBullet) {
+            bullets[i] = bullets[bullets.length - 1];
+            bullets.pop();
+        }
+    }
+
+    // LEVEL PROGRESSION
+
+    if (score >= level * SETTINGS.pointsPerLevel) {
+        level++;
+
+        populateEnemies();
+
+        levelNotice = 1.4;
+    }
+
+    // PLAYER COLLISION
+
+    for (let i = 0; i < enemies.length; i++) {
+        const enemy = enemies[i];
+
+        if (
+            Math.abs(enemy.x - playerX) < 120 &&
+            Math.abs(enemy.y - playerY) < 120
+        ) {
+            gameOver();
+            return;
+        }
+    }
+}
+
+// ==========================================
+// OPTIMIZED RENDERING
+// ==========================================
+
+function drawGame() {
+    if (!loaded || state === "menu") return;
+
+    // Background is handled by CSS.
+    // Only moving objects are drawn each frame.
+
+    ctx.clearRect(
+        0,
+        0,
+        worldWidth,
+        GAME_HEIGHT
+    );
+
+    ctx.imageSmoothingEnabled = true;
+
+    // ENEMIES
+
+    for (let i = 0; i < enemies.length; i++) {
+        const enemy = enemies[i];
+
+        if (enemy.y < -60) continue;
+
+        ctx.drawImage(
+            images.enemy,
+            Math.round(enemy.x - 60),
+            Math.round(enemy.y - 60),
+            120,
+            120
+        );
+    }
+
+    // CROWNS
+
+    for (let i = 0; i < crowns.length; i++) {
+        const crown = crowns[i];
+
+        ctx.drawImage(
+            images.crown,
+            Math.round(crown.x - 60),
+            Math.round(crown.y - 60),
+            120,
+            120
+        );
+    }
+
+    // GENERATED PIXEL MISSILES
+
+    ctx.imageSmoothingEnabled = false;
+
+    for (let i = 0; i < bullets.length; i++) {
+        const bullet = bullets[i];
+
+        ctx.drawImage(
+            pixelBullet,
+            Math.round(bullet.x - 8),
+            Math.round(bullet.y - 22),
+            16,
+            45
+        );
+    }
+
+    ctx.imageSmoothingEnabled = true;
+
+    // PLAYER
+
+    if (rapidTime > 0 && glowingPlayer) {
+        ctx.drawImage(
+            glowingPlayer,
+            Math.round(playerX - 110),
+            playerY - 110,
+            220,
+            220
+        );
+    } else {
+        ctx.drawImage(
+            images.player,
+            Math.round(playerX - 60),
+            playerY - 60,
+            120,
+            120
+        );
+    }
+}
+
+// ==========================================
+// MAIN GAME LOOP
+// ==========================================
+
+// Frame-independent movement.
+// Prevents large physics jumps during slow frames.
+// Updates the scoreboard only when necessary.
+
+function gameLoop(now) {
+    let delta = Math.max(
+        0,
+        Math.min((now - lastFrame) / 1000, 0.10)
+    );
+
+    lastFrame = now;
+
+    if (state === "playing") {
+        while (delta > 0 && state === "playing") {
+            const step = Math.min(delta, 1 / 60);
+
+            updateGame(step);
+
+            delta -= step;
+        }
+
+        if (state === "playing") {
+            drawGame();
+            updateHUD();
+        }
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+// ==========================================
+// START
+// ==========================================
+
+showMenu();
+
+requestAnimationFrame(gameLoop);
+
+</script>
+
+</body>
+</html>
