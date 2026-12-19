@@ -77,7 +77,7 @@ main.touch.playing #stage{width:min(100%,calc((100dvh - 67px - clamp(45px,12dvh,
 'use strict';
 const $=s=>document.getElementById(s),canvas=$('field'),ctx=canvas.getContext('2d'),touch=!!navigator.maxTouchPoints||matchMedia('(pointer:coarse)').matches;
 const images={},audioFiles={};
-const files={background:'background.png',title:'title_screen copy.png',player:'player_ship copy.png',enemy:'demon_copy.png',bullet:'bullet_copy.png',crown:'rapidfire_copy.png',music:'music.mp3',shot:'blaster2.wav',quote:'quote.m4a',alien:'alien2.mp3'};
+const files={background:'background.png',title:'title_screen copy.png',player:'player_ship copy.png',enemy:'demon_copy.png',bullet:'bullet_copy.png',crown:'rapidfire_copy.png',music:'',shot:'blaster2.wav',quote:'quote.m4a',alien:'alien2.mp3'};
 function load(k,name){
  let img=new Image();img.onload=()=>{images[k]=img;if(k==='title'&&state==='menu')menu()};
  img.onerror=()=>{$('desc').textContent='Missing image — '+name}
